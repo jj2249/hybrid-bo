@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+The fixed configuration c is removed. This breaks v0.2.0 and v0.3.0 code that uses it,
+or that builds a `Dataset` directly.
+
+- **Breaking:** `hb.HybridNLP`, `Dataset.from_measurements` and `HybridNLP.solve` no
+  longer take `c`, and `hb.Dataset` and `hb.Solution` no longer have a field `c`.
+  Build a dataset as `hb.Dataset(u, x, y, f, names)`. `Dataset.load` ignores the `c`
+  of a file saved by v0.2.0 or v0.3.0. For a constant, write it into `g` or `f`.
+
 ## 0.3.0 (2026-11-23)
 
 Plots that show the scenarios as a band and two decision variables as contours, and
