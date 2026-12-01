@@ -35,7 +35,7 @@ Decisions to keep, so they aren't undone:
 - A dataset measures exactly P of x and y, the same ones in every row, as a dict
   `{Var: (n,)}`, and `g` is solved for the rest. More than P (an overdetermined,
   least-squares fit) is cut.
-- There is no configuration c, fixed values given per experiment (removed after 0.3.0).
+- There is no configuration c, fixed values given per experiment (removed in 0.4.0).
   The team decided the problem doesn't need it: don't add it back.
 - u is passed as an array (n, N); a chosen subset of the states (`measured`) as a dict.
 - `surrogate` is required on `solve`, not on `HybridNLP`, so data can be built before any
