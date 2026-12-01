@@ -156,33 +156,6 @@ data.save("dataset.npz")
 data = hb.Dataset.load("dataset.npz")
 ```
 
-## A fixed configuration
-
-Put values that enter `g` or `f`, that you know for each experiment but don't choose, such as a reactor's inlet flow, in `c`. Give them for each measured point and for the next experiment.
-
-```python
-a = hb.Var("a")  # known, never sampled: needs no bounds or start
-configured_nlp = hb.HybridNLP(
-    u=[u],
-    c=[a],
-    x=[x],
-    y=[y],
-    g=lambda v: [v.x + v.a * cas.exp(v.x) - v.y],
-    f=lambda v: (6 * v.x - 2) ** 2 * cas.sin(12 * v.x - 4),
-)
-configured = hb.Dataset.from_measurements(
-    configured_nlp,
-    u=u_samples,
-    c=np.array([[1.0], [1.5]]),  # each experiment's configuration, (n, K)
-    measured={y: np.sin(u_samples[:, 0])},
-    rng=rng,
-)
-surrogate = [gp.fit(configured, inputs=[u], output=y, rng=rng)]
-solution = configured_nlp.solve(saa, rng, surrogate=surrogate, c=np.array([1.2]))
-```
-
-If your problem has no configuration, leave out `c`.
-
 ## Errors and logs
 
 A fit or a `solve` raises `hb.NoSolutionError` if every start fails, and
