@@ -1,5 +1,7 @@
 """The GP vs numpy/scipy references, and what a fit finds."""
 
+import dataclasses
+
 import casadi as cas
 import numpy as np
 import pytest
@@ -80,6 +82,25 @@ def test_log_marginal_likelihood(fitted):
     K = matern52(X_train, X_train) + (NOISE_STD**2 + JITTER) * np.eye(len(X_train))
     ref = multivariate_normal(np.zeros(len(X_train)), K).logpdf(Y_train)
     np.testing.assert_allclose(fitted.log_marginal_likelihood(), ref, rtol=RTOL)
+
+
+def test_log_marginal_likelihood_of_symbolic_outputs(fitted):
+    """With symbolic Y and a y scaler of Y, the log marginal likelihood is symbolic and
+    equals the numeric one at the numeric Y."""
+    Y = cas.SX.sym("Y", len(Y_train))
+    mean = cas.sum1(Y) / len(Y_train)
+    std = cas.sqrt(cas.sumsqr(Y - mean) / len(Y_train))
+    # Scaler is typed for numpy arrays, and holds CasADi expressions here
+    symbolic = dataclasses.replace(
+        fitted,
+        Y=Y,
+        y_scaler=Scaler(1 / std, -mean / std),  # ty: ignore[invalid-argument-type]
+    )
+    numeric = dataclasses.replace(fitted, y_scaler=Scaler.standard(Y_train[:, None]))
+    value = symbolic.log_marginal_likelihood()
+    assert isinstance(value, cas.SX)
+    at_Y_train = float(cas.Function("lml", [Y], [value])(Y_train))
+    np.testing.assert_allclose(at_Y_train, numeric.log_marginal_likelihood(), rtol=RTOL)
 
 
 def test_fit_learns_within_bounds_and_keeps_fixed_values():
