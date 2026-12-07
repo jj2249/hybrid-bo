@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 (2026-12-07)
 
 The configuration c is back, and a GP can take it as an input. This breaks v0.4.0 code
 that builds a `Dataset` directly.
