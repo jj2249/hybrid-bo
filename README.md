@@ -22,15 +22,15 @@ With the library you can:
 ### Install
 With [pip](https://pip.pypa.io/):
 ```bash
-pip install "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.0"
+pip install "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.1"
 ```
 With [pixi](https://pixi.sh/):
 ```bash
-pixi add --pypi "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.0"
+pixi add --pypi "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.1"
 ```
 With [uv](https://docs.astral.sh/uv/):
 ```bash
-uv add "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.0"
+uv add "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.1"
 ```
 ### Building docs
 The API reference isn't hosted yet. To build it locally, clone the repository and run

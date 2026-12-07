@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (2026-12-07)
+
+A GP's log marginal likelihood for symbolic training outputs. Nothing breaks.
 
 - `FittedGP.log_marginal_likelihood` accepts symbolic training outputs `Y`: a CasADi
   column, with a y scaler of CasADi expressions, gives a CasADi expression.
