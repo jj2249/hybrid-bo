@@ -79,5 +79,3 @@ The maintainer merges.
 
   Never use GitHub's default notes or `--notes-from-tag`: v0.3.0 went out with only its
   merge commit message.
-- Projects that pin a release, such as jj2249/hybrid-bo-flash-demo, move to a new one in
-  their own PR, and are rerun to check they still work.
