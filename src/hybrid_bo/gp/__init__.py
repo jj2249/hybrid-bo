@@ -161,7 +161,7 @@ class FittedGP:
         value = -0.5 * (
             residual.T @ alpha
             + 2 * cas.sum1(cas.log(cas.diag(L)))
-            + len(self.Y) * np.log(2 * np.pi)
+            + self.Y.shape[0] * np.log(2 * np.pi)
         )
         return value if cas.symvar(value) else float(cas.evalf(value))
 

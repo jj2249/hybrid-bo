@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `FittedGP.log_marginal_likelihood` accepts symbolic training outputs `Y`: a CasADi
+  column, with a y scaler of CasADi expressions, gives a CasADi expression.
+
 ## 0.5.0 (2026-12-07)
 
 The configuration c is back, and a GP can take it as an input. This breaks v0.4.0 code
