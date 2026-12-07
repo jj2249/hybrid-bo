@@ -35,9 +35,13 @@ Decisions to keep, so they aren't undone:
 - A dataset measures exactly P of x and y, the same ones in every row, as a dict
   `{Var: (n,)}`, and `g` is solved for the rest. More than P (an overdetermined,
   least-squares fit) is cut.
-- There is no configuration c, fixed values given per experiment (removed in 0.4.0).
-  The team decided the problem doesn't need it: don't add it back.
-- u is passed as an array (n, N); a chosen subset of the states (`measured`) as a dict.
+- The configuration c is what the system depends on but no one chooses, such as a
+  catalyst's weight as it depletes: known for each experiment, never chosen (that is
+  u), never solved for (that is x). g, f and the GPs may all read it, so h is
+  h(x, u, c). `solve` takes one c for all scenarios. Every `c` defaults to None, so a
+  problem without one never mentions it. (Removed in 0.4.0 and restored in 0.5.0, by
+  the team's decision both times.)
+- A whole block (u, c) is passed as an array; a chosen subset (`measured`) as a dict.
 - `surrogate` is required on `solve`, not on `HybridNLP`, so data can be built before any
   GP exists. It is a list of `FittedGP`, one per unknown state, each recording its
   `inputs` and `output`.
