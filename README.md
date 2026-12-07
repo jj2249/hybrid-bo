@@ -22,15 +22,15 @@ With the library you can:
 ### Install
 With [pip](https://pip.pypa.io/):
 ```bash
-pip install "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.4.0"
+pip install "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.0"
 ```
 With [pixi](https://pixi.sh/):
 ```bash
-pixi add --pypi "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.4.0"
+pixi add --pypi "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.0"
 ```
 With [uv](https://docs.astral.sh/uv/):
 ```bash
-uv add "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.4.0"
+uv add "hybrid-bo @ git+https://github.com/jj2249/hybrid-bo.git@v0.5.0"
 ```
 ### Building docs
 The API reference isn't hosted yet. To build it locally, clone the repository and run
@@ -155,6 +155,33 @@ You can't save over an existing file.
 data.save("dataset.npz")
 data = hb.Dataset.load("dataset.npz")
 ```
+
+## A fixed configuration
+
+Put values that your system depends on but that you don't choose, such as the weight of a catalyst that depletes from one experiment to the next, in `c`. Give them for each measured point and for the next experiment. `g`, `f` and the GPs can all read them.
+
+```python
+a = hb.Var("a")  # known, never sampled: needs no bounds or start
+configured_nlp = hb.HybridNLP(
+    u=[u],
+    c=[a],
+    x=[x],
+    y=[y],
+    g=lambda v: [v.x + v.a * cas.exp(v.x) - v.y],
+    f=lambda v: (6 * v.x - 2) ** 2 * cas.sin(12 * v.x - 4),
+)
+configured = hb.Dataset.from_measurements(
+    configured_nlp,
+    u=u_samples,
+    c=np.array([[1.0], [1.5]]),  # each experiment's configuration, (n, K)
+    measured={y: np.sin(u_samples[:, 0])},
+    rng=rng,
+)
+surrogate = [gp.fit(configured, inputs=[u, a], output=y, rng=rng)]
+solution = configured_nlp.solve(saa, rng, surrogate=surrogate, c=np.array([1.2]))
+```
+
+If your problem has no configuration, leave out `c`.
 
 ## Errors and logs
 

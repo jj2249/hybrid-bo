@@ -35,9 +35,13 @@ Decisions to keep, so they aren't undone:
 - A dataset measures exactly P of x and y, the same ones in every row, as a dict
   `{Var: (n,)}`, and `g` is solved for the rest. More than P (an overdetermined,
   least-squares fit) is cut.
-- There is no configuration c, fixed values given per experiment (removed in 0.4.0).
-  The team decided the problem doesn't need it: don't add it back.
-- u is passed as an array (n, N); a chosen subset of the states (`measured`) as a dict.
+- The configuration c is what the system depends on but no one chooses, such as a
+  catalyst's weight as it depletes: known for each experiment, never chosen (that is
+  u), never solved for (that is x). g, f and the GPs may all read it, so h is
+  h(x, u, c). `solve` takes one c for all scenarios. Every `c` defaults to None, so a
+  problem without one never mentions it. (Removed in 0.4.0 and restored in 0.5.0, by
+  the team's decision both times.)
+- A whole block (u, c) is passed as an array; a chosen subset (`measured`) as a dict.
 - `surrogate` is required on `solve`, not on `HybridNLP`, so data can be built before any
   GP exists. It is a list of `FittedGP`, one per unknown state, each recording its
   `inputs` and `output`.
@@ -50,3 +54,28 @@ Decisions to keep, so they aren't undone:
 - The library has no loop or runner. The user writes the loop and the measurement.
 - Figures evaluate the problem over a grid from the stored solution, so they
   show what was minimized, on the solver's branch.
+
+## Pull requests and releases
+
+There is no CI: `test` and `check` above are the only checks, so run both before a PR.
+The maintainer merges.
+
+- A PR is one change, on a branch from `main`. Its body says why, then what changed,
+  with each breaking change marked **Breaking:** and how to update. It ends with the
+  results: how many tests pass, whether the baselines changed (and why, if so), and
+  the net lines of `src` and `tests`, with docs counted separately.
+- A change users can see gets an entry under `## Unreleased` in CHANGELOG.md.
+- Before 1.0, a release with a breaking change bumps the minor version.
+- A release is a PR titled "Release X.Y.Z" on a branch `release-X.Y.Z`. It sets the
+  version in `pyproject.toml`, renames `## Unreleased` to `## X.Y.Z (YYYY-MM-DD)` under a
+  summary line that names what breaks, and points the README's three pinned installs at
+  `@vX.Y.Z`. Once it merges, tag its merge commit `vX.Y.Z` (a lightweight tag), push the
+  tag, and make the release with that CHANGELOG section as the notes:
+
+  ```bash
+  awk '/^## X.Y.Z/{f=1;next} /^## /{f=0} f' CHANGELOG.md | awk 'NF{p=1} p' > notes.md
+  gh release create vX.Y.Z --verify-tag --title X.Y.Z --notes-file notes.md
+  ```
+
+  Never use GitHub's default notes or `--notes-from-tag`: v0.3.0 went out with only its
+  merge commit message.

@@ -25,6 +25,7 @@ A, B, OUT = hb.Var("a", -1, 1), hb.Var("b", -1, 1), hb.Var("out", -5, 5)
 DATA = hb.Dataset(
     X_train,
     np.zeros((6, 0)),
+    np.zeros((6, 0)),
     Y_train[:, None],
     Y_train,
     ("a", "b", "out"),
@@ -123,6 +124,7 @@ def test_fit_maximizes_the_log_marginal_likelihood():
     data = hb.Dataset(
         X_train[:, :1],
         np.zeros((6, 0)),
+        np.zeros((6, 0)),
         Y_train[:, None],
         Y_train,
         ("a", "out"),
@@ -148,6 +150,7 @@ def test_fit_with_lengthscale_prior_maximizes_the_log_posterior():
     over the bounds."""
     data = hb.Dataset(
         X_train[:, :1],
+        np.zeros((6, 0)),
         np.zeros((6, 0)),
         Y_train[:, None],
         Y_train,
@@ -179,7 +182,7 @@ def test_gp_checks():
     """A negative noise, data that aren't finite and inputs that don't match raise."""
     with pytest.raises(ValueError, match="noise_std"):
         GP(kernel=Matern52(), mean=Zero(), noise_std=-0.1)
-    bad = hb.Dataset(X_train, DATA.x, DATA.y * np.nan, DATA.f, DATA.names)
+    bad = hb.Dataset(X_train, DATA.c, DATA.x, DATA.y * np.nan, DATA.f, DATA.names)
     gp = GP(kernel=Matern52(), mean=Zero(), noise_std=0.0)
     with pytest.raises(ValueError, match="finite"):
         gp.fit(bad, inputs=[A, B], output=OUT, rng=np.random.default_rng(0))

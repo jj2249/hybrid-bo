@@ -176,7 +176,7 @@ def _evaluate(
         msg = f"These figures draw one or two u, got {len(nlp.u)}"
         raise ValueError(msg)
     problem, scenarios = nlp._nlp(
-        solution.method, solution.surrogate, solution.objective, True
+        solution.method, solution.surrogate, solution.objective, True, solution.c
     )
 
     # With u fixed, SAA's constraints are a square system in the scenario states
