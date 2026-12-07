@@ -102,13 +102,14 @@ def to_casadi_function(
     x: Sequence[Var],
     y: Sequence[Var],
     u: Sequence[Var],
+    c: Sequence[Var],
 ) -> cas.Function:
     """`equations` (`g` or `f`), called once on symbols, as
-    `name(x, y, u) -> column`.
+    `name(x, y, u, c) -> column`.
 
     Raises `TypeError` if `equations` doesn't return CasADi expressions.
     """
-    symbols = {var.name: Symbolic.sym(var.name) for var in (*x, *y, *u)}
+    symbols = {var.name: Symbolic.sym(var.name) for var in (*x, *y, *u, *c)}
     expressions = equations(_Variables(symbols))
     parts = expressions if isinstance(expressions, list | tuple) else [expressions]
     try:
@@ -116,5 +117,7 @@ def to_casadi_function(
     except NotImplementedError:  # CasADi's error for arguments it can't stack
         msg = f"{name} must return CasADi expressions built from v; got {expressions!r}"
         raise TypeError(msg) from None
-    inputs = [cas.vertcat(*(symbols[var.name] for var in block)) for block in (x, y, u)]
-    return cas.Function(name, inputs, [column], ["x", "y", "u"], [name])
+    inputs = [
+        cas.vertcat(*(symbols[var.name] for var in block)) for block in (x, y, u, c)
+    ]
+    return cas.Function(name, inputs, [column], ["x", "y", "u", "c"], [name])

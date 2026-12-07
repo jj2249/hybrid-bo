@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+The configuration c is back, and a GP can take it as an input. This breaks v0.4.0 code
+that builds a `Dataset` directly.
+
+- A configuration c (K,): values the system depends on that are known for each
+  experiment but not chosen, such as the weight of a catalyst as it depletes.
+  `hb.HybridNLP(c=[...])` lets g and f read them as `v.<name>`,
+  `from_measurements(c=(n, K))` and `solve(c=(K,))` take them, and `Dataset` and
+  `Solution` store them. Unless the problem has a configuration, nothing changes.
+- A GP's `inputs` may include configuration variables, so h is h(x, u, c). In v0.3.0
+  they reached h only through x.
+- **Breaking:** `hb.Dataset` has a field `c` (n, K) after `u` again, so a dataset built
+  directly is `hb.Dataset(u, c, x, y, f, names)`, and `Dataset.load` needs a file
+  saved with it.
+
 ## 0.4.0 (2026-12-01)
 
 The fixed configuration c is removed. This breaks v0.2.0 and v0.3.0 code that uses it,
