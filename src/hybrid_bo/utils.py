@@ -17,7 +17,12 @@ def lhs(
     lower: np.ndarray, upper: np.ndarray, n: int, rng: np.random.Generator
 ) -> np.ndarray:
     """n points (n, d) from a Latin hypercube over the finite box [lower, upper], each
-    (d,), as scipy's `qmc.LatinHypercube` draws them, from a spawned child of `rng`."""
+    (d,), as scipy's `qmc.LatinHypercube` draws them, from a spawned child of `rng`.
+
+    Raises `ValueError` for non-finite bounds.
+    """
+    if not (np.isfinite(lower).all() and np.isfinite(upper).all()):
+        raise ValueError("lhs bounds must be finite")
     d = len(lower)
     child = rng.spawn(1)[0]
     within_stratum = child.uniform(size=(n, d))

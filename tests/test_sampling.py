@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from scipy.stats import qmc
 
+from hybrid_bo import Var, lhs_points
 from hybrid_bo.utils import lhs
 
 LOWER = np.array([-2.0, 0.0, 10.0])
@@ -35,6 +36,28 @@ def test_shape_and_bounds():
     assert points.shape == (50, 3)
     assert (points >= LOWER).all()
     assert (points <= UPPER).all()
+
+
+@pytest.mark.parametrize("bound", ["lower", "upper"])
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf])
+def test_lhs_rejects_non_finite_bounds(bound, value):
+    """A non-finite bound raises before drawing from the generator."""
+    lower, upper = LOWER.copy(), UPPER.copy()
+    (lower if bound == "lower" else upper)[1] = value
+    rng = np.random.default_rng(0)
+
+    with pytest.raises(ValueError, match="finite"):
+        lhs(lower, upper, 7, rng)
+
+    np.testing.assert_array_equal(
+        lhs(LOWER, UPPER, 7, rng), lhs(LOWER, UPPER, 7, np.random.default_rng(0))
+    )
+
+
+def test_lhs_points_rejects_non_finite_start():
+    """Explicit non-finite variable start bounds also raise."""
+    with pytest.raises(ValueError, match="finite"):
+        lhs_points([Var("x", start=(0.0, np.inf))], 2, np.random.default_rng(0))
 
 
 def test_lhs_spawns_instead_of_consuming_the_stream():

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Latin-hypercube sampling raises `ValueError` for non-finite bounds instead of
+  returning non-finite points.
+
 ## 0.5.1 (2026-12-07)
 
 A GP's log marginal likelihood for symbolic training outputs. Nothing breaks.
